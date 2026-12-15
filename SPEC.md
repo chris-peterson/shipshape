@@ -306,7 +306,8 @@ Ubiquitous (`The <system> shall …`), State-Driven (`While …`), Event-Driven
 - [AUTO-02] The auto-update hook shall write only when a marketplace is missing
   the flag, leaving settings unchanged at steady state.
 - [AUTO-03] The auto-update hook shall preserve existing `extraKnownMarketplaces`
-  entries and all other settings keys.
+  entries and all other settings keys. An entry it finds gains only
+  `autoUpdate: true`; one it adds holds the marketplace's `source` and the flag.
 - [AUTO-04] If no marketplaces are registered, then the auto-update hook shall
   exit without changes.
 - [AUTO-05] If `jq` is neither on PATH nor provided by JSON-02, then the
@@ -330,12 +331,20 @@ Ubiquitous (`The <system> shall …`), State-Driven (`While …`), Event-Driven
   policy key is the only one read, unless it sets `managedSourcesBehavior:
   "merge"`. A managed entry that leaves `autoUpdate` unset decides nothing, and
   a managed file that doesn't parse delivers nothing.
+- [AUTO-08] The auto-update hook shall write `settings.json` by editing its text
+  in place, leaving every byte outside the edited `extraKnownMarketplaces`
+  entries unchanged, and shall replace the file only when `jq` reads the edited
+  text as the value it expects. Where the edit can't be placed, or the file
+  doesn't parse as a JSON object, the hook shall tell the user and leave the file
+  as it was. Other tools read the file's layout: rig turns the blank-line groups
+  in `enabledPlugins` into draft rigs, and a settings file kept in source control
+  would otherwise show a whole-file diff for a one-field change.
 
 ### JSON — JSON processing
 
 - [JSON-01] shipshape shall read and write JSON with `jq`, never through direct
   string manipulation, except the AUTO-05 banner, which is shown only when no
-  `jq` can be had. Claude Code's native install brings no JSON tool of its own, so
+  `jq` can be had. The AUTO-08 text edit is written by `jq` and checked by it. Claude Code's native install brings no JSON tool of its own, so
   shipshape provides `jq` where the system has none (JSON-02).
 - [JSON-02] If `jq` is not on PATH when a hook needs it, then shipshape shall
   download jq's release binary for the platform into

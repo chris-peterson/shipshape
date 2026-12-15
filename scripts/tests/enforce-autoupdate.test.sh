@@ -78,6 +78,94 @@ before=$(cat "$SETTINGS")
 run 0 "all-enabled run exits without writing"   env HOME="$HOME_DIR" bash "$SCRIPT"
 check "settings.json byte-identical (no churn)" "$(cat "$SETTINGS")" "$before"
 
+# --- AUTO-08: the write is a text edit; the layout around it survives. ---
+
+# enabledPlugins' blank-line groups and the file's indentation are kept, and an
+# existing entry gains autoUpdate alone.
+setup '{"mp1":{"source":{"source":"github","repo":"a/b"}},"mp2":{"source":{"source":"git","url":"u"}}}' ""
+cat > "$SETTINGS" <<'EOF'
+{
+    "model": "opus",
+    "enabledPlugins": {
+        "a@x": true,
+
+        "b@x": false
+    },
+    "extraKnownMarketplaces": {
+        "mp1": {
+            "source": {"source": "github", "repo": "a/b"},
+            "note": "mine"
+        }
+    }
+}
+EOF
+cat > "$HOME_DIR/want" <<'EOF'
+{
+    "model": "opus",
+    "enabledPlugins": {
+        "a@x": true,
+
+        "b@x": false
+    },
+    "extraKnownMarketplaces": {
+        "mp1": {
+            "source": {"source": "github", "repo": "a/b"},
+            "note": "mine",
+            "autoUpdate": true
+        },
+        "mp2": {
+            "source": {
+                "source": "git",
+                "url": "u"
+            },
+            "autoUpdate": true
+        }
+    }
+}
+EOF
+run 0 "text edit enables both marketplaces"     env HOME="$HOME_DIR" bash "$SCRIPT"
+check "only the edited entries changed"         "$(diff "$HOME_DIR/want" "$SETTINGS" && echo same)" "same"
+
+# A false flag flips in place; nothing else on the line moves.
+setup '{"mp1":{"source":"s1"}}' ""
+printf '{\n  "extraKnownMarketplaces": {\n    "mp1": { "source": "s1", "autoUpdate": false }\n  },\n\n  "model": "opus"\n}\n' > "$SETTINGS"
+run 0 "false flag flipped"                      env HOME="$HOME_DIR" bash "$SCRIPT"
+check "flag replaced in place"                  "$(cat "$SETTINGS")" "$(printf '{\n  "extraKnownMarketplaces": {\n    "mp1": { "source": "s1", "autoUpdate": true }\n  },\n\n  "model": "opus"\n}')"
+
+# No extraKnownMarketplaces key → one is added at the end, the rest untouched.
+setup '{"mp1":{"source":"s1"}}' ""
+printf '{\n  "model": "opus",\n\n  "env": {"X": "1"}\n}\n' > "$SETTINGS"
+run 0 "missing key added"                       env HOME="$HOME_DIR" bash "$SCRIPT"
+check "key appended, layout kept"               "$(cat "$SETTINGS")" "$(printf '{\n  "model": "opus",\n\n  "env": {"X": "1"},\n  "extraKnownMarketplaces": {\n    "mp1": {\n      "source": "s1",\n      "autoUpdate": true\n    }\n  }\n}')"
+
+# CRLF line endings stay CRLF.
+setup '{"mp1":{"source":"s1"}}' ""
+printf '{\r\n  "model": "opus"\r\n}\r\n' > "$SETTINGS"
+run 0 "CRLF file edited"                        env HOME="$HOME_DIR" bash "$SCRIPT"
+check "no bare LF introduced"                   "$(tr -d '\r' < "$SETTINGS" | wc -l | tr -d ' ')" "$(grep -c $'\r$' "$SETTINGS")"
+check "CRLF file gains the flag"                "$(get '.extraKnownMarketplaces.mp1.autoUpdate')" "true"
+
+# A duplicate key can't be placed safely → reported, file untouched.
+setup '{"mp1":{"source":"s1"}}' ""
+printf '{"extraKnownMarketplaces": {"mp1": {"source": "s1"}, "mp1": {"source": "s1"}}}\n' > "$SETTINGS"
+before=$(cat "$SETTINGS")
+out=$(env HOME="$HOME_DIR" bash "$SCRIPT" 2>/dev/null)
+check "unplaceable edit leaves the file"        "$(cat "$SETTINGS")" "$before"
+case "$(printf '%s' "$out" | jq -r '.systemMessage' 2>/dev/null)" in
+  *"could not place the edit"*) check "unplaceable edit is reported" ok ok ;;
+  *) check "unplaceable edit is reported" "$out" "a systemMessage" ;;
+esac
+check "no temp file left behind"                "$(ls "$HOME_DIR/.claude" | grep -c 'settings.json.')" "0"
+
+# A settings.json that isn't a JSON object → reported, file untouched.
+setup '{"mp1":{"source":"s1"}}' '{not json'
+out=$(env HOME="$HOME_DIR" bash "$SCRIPT" 2>/dev/null)
+check "broken settings left as they were"       "$(cat "$SETTINGS")" "{not json"
+case "$(printf '%s' "$out" | jq -r '.systemMessage' 2>/dev/null)" in
+  *"is not a JSON object"*) check "broken settings are reported" ok ok ;;
+  *) check "broken settings are reported" "$out" "a systemMessage" ;;
+esac
+
 # --- AUTO-07: a managed source's autoUpdate is the org's decision. ---
 
 # No managed file anywhere → the user entry is written as before.

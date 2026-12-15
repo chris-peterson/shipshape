@@ -91,6 +91,7 @@ plugin.yml                          canonical descriptor — manifest, marketpla
 skills/maintain-harness/SKILL.md      the one entry point: routes its argument to a half, and states the resolved plugin paths
 skills/maintain-harness/references/   claude-code.md (what's new, acknowledge), plugins.md (the reconcile), guide.md (the user's guide); the prompt is the implementation
 hooks/enforce-autoupdate.sh         SessionStart hook that enables marketplace auto-update
+scripts/autoupdate-edit.jq          the hook's settings.json edit, placed in the file's text so its layout survives
 hooks/check-claude-code-version.sh        SessionStart hook that announces a Claude Code version change; also the claude-code half's --status and --ack
 scripts/offer-guard.sh              Stop hook maintain-harness declares in frontmatter: blocks a reply that offers more instead of doing it
 scripts/plugin-cache-in-use.sh      lease liveness — exit 0 in use, exit 1 delete-eligible

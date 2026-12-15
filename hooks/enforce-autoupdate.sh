@@ -11,15 +11,17 @@
 #
 # The write is idempotent: it happens only when a marketplace is missing the
 # flag, so steady state is a no-op and settings.json isn't churned every
-# session. Existing extraKnownMarketplaces entries and all other settings keys
-# are preserved.
+# session. The write is a text edit (scripts/autoupdate-edit.jq), so every byte
+# outside the edited entries survives: other keys, blank-line groups, indentation.
+# It replaces the file only when jq reads the edited text as the expected value;
+# where it can't, the hook says so and leaves the file as it was.
 #
 # Managed config wins. Where a managed entry sets autoUpdate for a marketplace,
 # true or false, the hook writes nothing for it and defers to that setting
 # instead: a managed entry replaces a user entry of the same name whole, so a
 # user-level flag would do nothing but churn settings.json.
 
-# covers: AUTO-01, AUTO-02, AUTO-03, AUTO-04
+# covers: AUTO-01, AUTO-02, AUTO-03, AUTO-04, AUTO-08
 set -euo pipefail
 . "${BASH_SOURCE[0]%/*}/../scripts/platform.sh"
 
@@ -53,9 +55,16 @@ if ! ensure_jq; then
   exit 0
 fi
 
-# Start from existing settings, or an empty object if none exists yet.
+# Start from existing settings, or an empty object if none exists yet. A file
+# that doesn't parse as an object can't be edited safely, so it's left alone and
+# the user is told.
 current='{}'
 [ -s "$SETTINGS" ] && current="$(cat "$SETTINGS")"
+if ! jq -e 'type == "object"' <<<"$current" >/dev/null 2>&1; then
+  jq -cn --arg path "${SETTINGS/#"$HOME"/\~}" \
+    '{systemMessage: "shipshape cannot turn on marketplace auto-update: \($path) is not a JSON object, so it was left as it was"}'
+  exit 0
+fi
 known="$(cat "$KNOWN")"
 
 # A managed file as one JSON object, or nothing: one that's missing or doesn't
@@ -96,29 +105,42 @@ managed="$(jq -cn --argjson tiers "[$remote,$files]" '
 # Marketplaces not yet auto-updating (drives both the decision and the report).
 # covers: JSON-01
 pending="$(jq -rn --argjson known "$known" --argjson settings "$current" --argjson managed "$managed" '
-  ($settings.extraKnownMarketplaces // {}) as $ex
+  ($settings.extraKnownMarketplaces | objects // {}) as $ex
   | $known | keys[]
   | select(IN($managed[]) | not)
-  | select(($ex[.].autoUpdate // false) != true)
+  | select((($ex[.] | objects | .autoUpdate) // false) != true)
 ')"
 
 # Everything already auto-updating → no-op.
 [ -n "$pending" ] || exit 0
 
-# Force autoUpdate:true for every known marketplace no managed source decides,
-# deep-merged over whatever extraKnownMarketplaces already holds so unrelated
-# entries survive, a user's own entry for a managed marketplace among them.
-updated="$(jq -n --argjson known "$known" --argjson settings "$current" --argjson managed "$managed" '
-  ($known | to_entries
-    | map(select(.key | IN($managed[]) | not))
-    | map({key: .key, value: {source: .value.source, autoUpdate: true}})
-    | from_entries) as $desired
-  | $settings
-  | .extraKnownMarketplaces = ((.extraKnownMarketplaces // {}) * $desired)
+# The value settings.json should hold afterward: each pending marketplace's
+# entry gains autoUpdate, or is added as {source, autoUpdate} where it has none.
+# Every other entry, a user's own entry for a managed marketplace among them,
+# and every other key stay as they are.
+pending_json="$(jq -Rn '[inputs]' <<<"$pending")"
+expected="$(jq -cn --argjson known "$known" --argjson settings "$current" --argjson pending "$pending_json" '
+  $settings
+  | .extraKnownMarketplaces = reduce $pending[] as $m (.extraKnownMarketplaces | objects // {};
+      if .[$m] | type == "object" then .[$m].autoUpdate = true
+      else .[$m] = {source: $known[$m].source, autoUpdate: true} end)
 ')"
 
+# A missing or empty file has no layout to keep, so it's written pretty-printed.
+# Otherwise the edit is placed in the existing text and accepted only when jq
+# reads the result as $expected.
+# covers: AUTO-08
 tmp="$(mktemp "${SETTINGS}.XXXXXX")"
-printf '%s\n' "$updated" > "$tmp"
+if [ ! -s "$SETTINGS" ]; then
+  jq -n --argjson v "$expected" '$v' > "$tmp"
+elif ! jq -Rsj --argjson pending "$pending_json" --argjson known "$known" \
+       -f "${BASH_SOURCE[0]%/*}/../scripts/autoupdate-edit.jq" "$SETTINGS" > "$tmp" 2>/dev/null \
+  || ! jq -e -n --argjson want "$expected" '[inputs] == [$want]' "$tmp" >/dev/null 2>&1; then
+  rm -f "$tmp"
+  jq -cn --arg path "${SETTINGS/#"$HOME"/\~}" \
+    '{systemMessage: "shipshape cannot turn on marketplace auto-update: it could not place the edit in \($path), so the file was left as it was"}'
+  exit 0
+fi
 mv "$tmp" "$SETTINGS"
 
 printf '# shipshape: marketplace auto-update enabled\n\n'
