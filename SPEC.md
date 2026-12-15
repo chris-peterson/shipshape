@@ -160,11 +160,16 @@ Ubiquitous (`The <system> shall …`), State-Driven (`While …`), Event-Driven
   uninstall from a plugin's last remaining scope deletes
   `${CLAUDE_PLUGIN_DATA}` by default, so the data dir reaches the prune step
   and its confirmation (PRUNE-10) rather than being removed unasked.
-- [RECON-12] When reconciliation changes plugins on disk, shipshape shall ask
-  the user to run `/reload-plugins` in this and any other active session, and
-  shall name the `--force` rerun that a prompt-cache warning requires.
+- [RECON-12] When reconciliation updates or uninstalls a plugin, or pruning
+  removes an entry, shipshape shall ask the user to run `/reload-plugins` in
+  this and any other active session.
 - [RECON-13] If reconciliation made no changes and pruning removed nothing, then
   shipshape shall skip the reload step.
+- [RECON-13a] Where the only change was installing plugins, on Claude Code
+  2.1.339 or later, shipshape shall close by saying the installed plugins are
+  already loaded in every open session, and shall not ask for
+  `/reload-plugins`. Earlier versions load an install only on a reload, so
+  there an install still asks for one.
 - [RECON-14] If an install or update fails because a marketplace-declared
   command was not accepted — a `headersHelper` minting the archive fetch's
   headers, or a `command` source printing the plugin directory — then shipshape
@@ -633,7 +638,7 @@ Ubiquitous (`The <system> shall …`), State-Driven (`While …`), Event-Driven
   a built-in such as `/reload-plugins`, or one marked
   `disable-model-invocation` — shipshape shall list it for the user in the
   section's order as the report's closing, with `/reload-plugins` appearing
-  once.
+  once, and not at all on a run that needs no reload (RECON-13a).
 - [GUIDE-12] shipshape shall list the CLI installers the installed plugins ship
   (`commands/install-*.md` and `skills/install-cli/SKILL.md` under each current
   `installPath`) as `/<plugin>:<name>`, so neither the setup offer nor a guide

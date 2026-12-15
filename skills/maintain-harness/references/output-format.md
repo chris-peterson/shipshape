@@ -174,6 +174,17 @@ closing line.
 Run /reload-plugins here and in your other sessions.
 ```
 
+<!-- covers: RECON-13a -->
+When the only change was installs, on Claude Code 2.1.339 or later, there is
+no reload step: the closing is one line saying the plugins are already loaded.
+
+```text
+The installed plugins are already loaded here and in your other sessions.
+```
+
+A run that also needs a step from the user (a file fix, `claude update`, a
+guide's command) closes on that list instead, without a reload in it.
+
 A 🔧 row puts a numbered list ahead of the reload: fixing the file, which is
 the one step that isn't a command and names the file with Claude Code's reason,
 then `claude plugin enable <plugin>@<marketplace>` for each plugin the desired

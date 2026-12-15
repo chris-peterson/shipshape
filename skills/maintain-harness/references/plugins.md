@@ -66,7 +66,7 @@ The user cares about **what changed and what they must do next** — not how you
 - **No narrated investigation.** If a check surprises you — a lease reads as in-use, a version looks off — resolve it with silent tool calls, then report the *conclusion* in one line. Never walk the user through your hypotheses, your `ps` spelunking, or your "that's almost certainly wrong… actually it's correct" reversals. That is internal dialog; it belongs in no message.
 - **Trust the skill's own tooling.** The lock script and `plugin-cache-in-use.sh` return verdicts you act on, not verdicts you audit out loud (see Step 4). If the script says a dir is in use, it's in use — report it and move on.
 - **Stay in scope.** Report only this run's plugin maintenance. Don't append status on unrelated parked work, other sessions' tasks, or what you were doing before the skill was invoked.
-- **The final summary is an emoji-tagged status block, not prose.** Emit surface 3 as the reference defines it, ending with the steps the user takes as exact commands (`/reload-plugins`, or "nothing changed"), and nothing after them.
+- **The final summary is an emoji-tagged status block, not prose.** Emit surface 3 as the reference defines it, ending with the steps the user takes as exact commands (`/reload-plugins`, the line saying installs are already loaded, or "nothing changed"), and nothing after them.
 
 ## Step 0: Take the maintenance lock
 <!-- covers: RECON-01, RECON-02, RECON-03 -->
@@ -331,7 +331,7 @@ An `in-use` path needs no handling — leave it out of the call and report it as
 Exit 2 means a path was refused as malformed. That's a bug in what you passed rather than something the user acts on: the reason is on stderr, nothing at that path was touched, and the valid paths in the same call still went through.
 
 ## Step 6: Reload plugins
-<!-- covers: RECON-04, RECON-12, RECON-13 -->
+<!-- covers: RECON-04, RECON-12, RECON-13, RECON-13a -->
 
 **First, release the maintenance lock from Step 0** — the mutating work is done, so hold it no longer than necessary (the reload is a human action outside this run):
 
@@ -341,7 +341,7 @@ CLAUDE_PLUGIN_DATA=${CLAUDE_PLUGIN_DATA} bash "${CLAUDE_PLUGIN_ROOT}/scripts/mai
 
 Release on every exit path, including the early ones — if you bailed out mid-reconcile after acquiring the lock, release it before you stop. (A missed release isn't fatal: the lock goes stale and the next run steals it, but an explicit release frees a waiting session immediately.)
 
-Installs, uninstalls, and updates change plugins on disk but don't take effect in the running session — Claude Code reads the plugin set once at startup and freezes it. `/reload-plugins` re-reads it in place (no restart). It's a built-in command that only a human can type: there's no CLI flag, hook, or skill that triggers a reload, and no way to reload across sessions — each running session is an independent process. So the reconcile only lands where the user runs the reload, and the ask is the closing step in output-format.md, worded as the command alone:
+Uninstalls and updates change plugins on disk but don't take effect in the running session: Claude Code keeps the plugin set it loaded until it reloads. `/reload-plugins` re-reads it in place (no restart). An install is the exception from Claude Code 2.1.339 on: every open session loads a newly installed plugin on its own, including one installed from another terminal (2.1.337). So a run whose only change was installs, on 2.1.339 or later (`claude --version`), closes without the reload ask, with the line output-format.md gives for it. On an earlier version, an install asks for the reload like any other change. It's a built-in command that only a human can type: there's no CLI flag, hook, or skill that triggers a reload, and no way to reload across sessions — each running session is an independent process. So the reconcile only lands where the user runs the reload, and the ask is the closing step in output-format.md, worded as the command alone:
 
 ```text
 Run /reload-plugins here and in your other sessions.
@@ -373,7 +373,7 @@ CLAUDE_PLUGIN_DATA=${CLAUDE_PLUGIN_DATA} bash "${CLAUDE_PLUGIN_ROOT}/scripts/har
 
 Carry it out in the order written, once the lock is released. A step that writes to a repo snapshots it first with `run-changes.sh start`, per SKILL.md's **Track what the run changes**. A step that names the installers the plugins ship takes its list from `harness-guide.sh --installers`; any other step that asks Claude to find things reads the install manifest's `installPath`s for the current versions, not the `${CLAUDE_PLUGIN_ROOT}` this session loaded.
 
-**A command only the user can type is listed, not attempted.** `/reload-plugins` is built in, and a command with `disable-model-invocation: true` refuses the Skill tool. Collect those in the section's order and close the report with them as one numbered list of exact commands (see the closing in output-format.md). Where the section names `/reload-plugins`, it replaces Step 6's reload ask rather than joining it, so the reload appears once and in the position the guide put it.
+**A command only the user can type is listed, not attempted.** `/reload-plugins` is built in, and a command with `disable-model-invocation: true` refuses the Skill tool. Collect those in the section's order and close the report with them as one numbered list of exact commands (see the closing in output-format.md). Where the section names `/reload-plugins`, it replaces Step 6's reload ask rather than joining it, so the reload appears once and in the position the guide put it. On a run Step 6 closes without a reload (installs alone, on 2.1.339 or later), the section's `/reload-plugins` is left out of the list too.
 
 ## CLI reference
 
