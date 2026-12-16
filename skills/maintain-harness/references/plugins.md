@@ -36,7 +36,7 @@ flowchart TD
     Refresh --> Update["Update plugins (serialized)"]
     Update --> Reconcile{Reconcile diffs}
     Reconcile -->|extras| Uninstall["Uninstall extras (skip project-scope + shared installs)"]
-    Reconcile -->|missing| Install["Offer to install missing"]
+    Reconcile -->|missing| Install["Install missing"]
     Uninstall --> Deps["Uninstall unused dependencies"]
     Deps --> Scan
     Install --> Scan
@@ -189,11 +189,11 @@ It prints `<key>|<lastUpdated>|<age>` per manifest key, the age already worked o
 Track the pass on the progress surface (section 2 in output-format.md): the `Update plugins` item opens before the first update and closes after the last. Don't emit a line per plugin; the results land in the final report (Step 3).
 
 ## Step 3: Reconcile differences
-<!-- covers: RECON-10, RECON-11, RECON-11a, RECON-14, RECON-17, RECON-18, RECON-20, RECON-21, GUARD-01, GUARD-02 -->
+<!-- covers: RECON-10, RECON-11, RECON-11a, RECON-11b, RECON-14, RECON-17, RECON-18, RECON-20, RECON-21, GUARD-01, GUARD-02 -->
 
 - **Extras** (installed, not desired):
   - **Shared on-disk install** (see the guardrail above — the extra's key is absent from `installed_plugins.json` while another row for the same plugin name is present) → **do not uninstall.** Removing this marketplace key deletes the plugin's only install record, taking the enabled copy with it. Surface it as a warning with the manifest-vs-list evidence and let the user resolve it deliberately (re-point `enabledPlugins`, or uninstall and reinstall from the desired marketplace). Report as "skipped (shared install)".
-  - **User-scope** → `claude plugin uninstall <plugin>@<marketplace> -y --keep-data`, then confirm against the manifest: re-read `installed_plugins.json` and check the key is gone. Verify the effect rather than trusting the message. Where the uninstall stops and names a settings file that still enables the plugin, or one it couldn't read, report the extra as skipped with that file: it's enabled somewhere outside the desired set, and that file is the user's to change.
+  - **User-scope** → `claude plugin uninstall <plugin>@<marketplace> -y --keep-data`, then confirm against the manifest: re-read `installed_plugins.json` and check the key is gone. Verify the effect rather than trusting the message. Where the uninstall stops and names a settings file that still enables the plugin, or one it couldn't read, report the extra as skipped with that file: it's enabled somewhere outside the desired set, and that file is the user's to change. Where the uninstall warns that the plugin's saved options or secrets may not have been deleted (Claude Code 2.1.346 and later), the uninstall still happened: report the row as uninstalled and carry the warning's next step into its note, since `--keep-data` keeps the data dir and nothing else, and those leftovers are the user's to clear.
 
     `--keep-data` is not optional. Uninstalling from a plugin's last remaining scope deletes its `${CLAUDE_PLUGIN_DATA}` directory, so without the flag Step 3 destroys accumulated user state before Step 5 gets to ask about it. Keeping the dir hands it to Step 4, which classifies it as an orphan, and to Step 5, which asks before removing anything non-empty. A data dir the user agrees to lose is one they were shown first.
   - **Project-scope** → **do not uninstall.** These are checked into a repo's `.claude/settings.json` and shared with the team, so they aren't yours to remove. Skip with a warning ("team-shared via repo settings; remove from the repo's `.claude/settings.json` instead") and report as "skipped (team-shared)". User-scope plugins are the personal ones, safe to reconcile.
@@ -207,8 +207,8 @@ Track the pass on the progress surface (section 2 in output-format.md): the `Upd
 
   Exit 1 means the list can't be trusted: a Claude Code without `prune`, an unreadable registry or manifest, or `prune --dry-run` output the script doesn't recognize. Report its stderr line, leave every dependency installed, and continue the run.
 - **Missing** (desired, not installed):
-  - Offer to install: `claude plugin install <plugin>@<marketplace>`
-  - Ask before installing — the desired set may be aspirational or out-of-date.
+  - On Claude Code 2.1.347 or later (`claude --version`), install it without asking: `claude plugin install <plugin>@<marketplace>`. Claude Code itself installs a plugin your own `enabledPlugins` enables at the next session start, so declining wouldn't keep it off, and one still missing here is usually an install Claude Code tried and couldn't finish. Running it surfaces that error on the row. Since 2.1.349 Claude Code skips that startup install when only a project declares the plugin's marketplace, or the project sets custom environment variables, and says to run `claude plugin install`, which is this step. Where the user doesn't want the plugin, the fix is removing it from `enabledPlugins`; say so on the row.
+  - On an earlier version, offer to install and ask before installing: the desired set may be aspirational or out-of-date, and nothing installs it but this run.
   - If the install fails on a marketplace-declared command (see Step 2), report it ⌨️ **needs your terminal** with the same line for the user's own shell. Their yes to the offer can't stand in for the acceptance Claude Code requires at the prompt.
   - If the install is refused for the plugin's Claude Code range (`"<plugin>" was not installed: it needs Claude Code <range>, this is <running>.`), nothing was installed: report it ⏸️ **not installed**, with the range, and add `claude update` to the closing where the message ends in `Run \`claude update\``.
   - **An install whose own command wrote to stderr reads as a warning, not a success** (Claude Code 2.1.323 and later). The plugin may well be installed, so check the manifest for its key before deciding: present is ➕ installed with the warning quoted on the row, absent is the ⚠️ outcome Step 2 describes.

@@ -121,7 +121,8 @@ in `~/.claude/settings.json` (`enabledPlugins`), then:
    dependency the plugin's new version adds, or remove a plugin; each gets its
    own row, `➕ installed (dependency)` or `➖ removed by an update`.
 4. **Reconcile**: uninstall user-scope extras and dependencies nothing needs
-   any more, offer to install what's missing, and skip plugins it shouldn't
+   any more, install what's missing (on Claude Code before 2.1.347, it asks
+   first), and skip plugins it shouldn't
    remove (team-shared project-scope ones, and a plugin whose two marketplace
    rows share one on-disk install).
 5. **Scan & prune**: find orphan and stale-version caches and orphan data
