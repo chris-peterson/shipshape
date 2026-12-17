@@ -4,7 +4,7 @@ Tracks coverage of the requirements in [SPEC.md](./SPEC.md) against the single
 in-repo implementation. Status vocabulary: **Covered** · **Partial** ·
 **Missing** · **Contradicts**.
 
-**Coverage: 135/135 requirements Covered (100%)**
+**Coverage: 136/136 requirements Covered (100%)**
 **Evidence pointers:** file
 
 Location holds the file. To find the spot inside it, grep for the requirement
@@ -97,6 +97,7 @@ means an edit can't leave the two disagreeing.
 | AUTO-05    | Covered | hooks/enforce-autoupdate.sh |
 | AUTO-06    | Covered | skills/maintain-harness/references/plugins.md |
 | AUTO-07    | Covered | hooks/enforce-autoupdate.sh |
+| AUTO-08    | Covered | hooks/enforce-autoupdate.sh, scripts/autoupdate-edit.jq |
 
 ## JSON — JSON processing
 

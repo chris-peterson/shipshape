@@ -8,6 +8,7 @@ hooks:
     - hooks:
         - type: command
           command: 'bash "${CLAUDE_PLUGIN_ROOT}/scripts/offer-guard.sh"'
+background: false
 ---
 
 # Maintain harness

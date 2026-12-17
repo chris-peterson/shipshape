@@ -182,7 +182,10 @@ a time through the `/plugin` interface.
 Settings are read before hooks run, so the change takes effect on the **next**
 launch; from then on each marketplace keeps itself current. The write is
 idempotent: it happens only when a marketplace is missing the flag, so a
-settled setup is a silent no-op.
+settled setup is a silent no-op. When it does write, it edits the file in place:
+an entry gains only the flag, and the rest of the file keeps its layout, blank
+lines and indentation included. If the edit can't be placed cleanly, or the file
+isn't valid JSON, you get a message and the file is left as it was.
 
 Auto-update runs *after* a session starts, with a random delay of up to ten
 minutes, so the session you're in keeps the versions it launched with. When
