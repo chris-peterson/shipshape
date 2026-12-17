@@ -51,6 +51,12 @@ lost data:
   removed marketplace left behind. The reconcile applies the same registry test
   through `plugin-unmanaged.sh`: a `<name>@synced` plugin is governed in
   claude.ai, so it is never updated, installed, or uninstalled, only reported.
+- **A plugin the organization moved is never uninstalled or reinstalled.** A
+  managed `pluginRedirects` entry moves `<plugin>@<old>` to `<plugin>@<new>`,
+  and Claude Code rewrites the user's settings key only at certain moments, so
+  a settings file naming the old id beside a list naming the new one is normal,
+  not drift. `plugin-redirected.sh` sets both ends aside, and a managed source
+  it can't read stops the reconcile rather than reading as no redirects.
 - **Project-scope plugins are never uninstalled.** They're checked into someone's
   repo and shared with their team.
 - **The parent `cache/<marketplace>/` and `data/` directories are never
@@ -97,6 +103,7 @@ scripts/offer-guard.sh              Stop hook maintain-harness declares in front
 scripts/plugin-cache-in-use.sh      lease liveness — exit 0 in use, exit 1 delete-eligible
 scripts/plugin-cache-scan.sh        classifies cache and data entries against the install manifest
 scripts/plugin-unmanaged.sh         lists installed and desired keys whose origin isn't a registered marketplace
+scripts/plugin-redirected.sh        lists installed and desired keys at either end of a managed pluginRedirects entry
 scripts/plugin-orphan-deps.sh       lists auto-installed dependencies nothing needs, from `claude plugin prune --dry-run`
 scripts/plugin-last-updated.sh      each installed plugin's last-updated age, from the install manifest, for the updates report
 scripts/plugin-cache-prune.sh       deletes the paths it is handed, and refuses everything else

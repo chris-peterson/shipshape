@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **The reconcile no longer uninstalls a plugin your organization moved.** Claude Code 2.1.352 added a managed `pluginRedirects` setting that moves you from `foo@old-marketplace` to a vetted copy at `foo@new-marketplace`. Claude Code rewrites your `enabledPlugins` key to the new id only at certain moments, and a settings file put back to the old key (a dotfile restore, a second machine) left it naming the old id while the vetted copy was installed under the new one. The reconcile read that as one plugin to install and one to uninstall, and the uninstall removed the vetted copy for good. Both ends of a redirect now stay out of the reconcile. Each gets a `🔀` row saying your organization moved it. The vetted copy is still updated like any other plugin. When the cleanup step asks about the data dir the plugin left under its old id, the question says that's where the data stayed. The redirects are read from every managed source shipshape can reach: the server-managed cache, `managed-settings.json` and its drop-ins, and a macOS configuration profile. If one of them is present but can't be read, the reconcile stops and says which.
+
 ## 1.5.0
 
 ### Changed

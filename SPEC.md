@@ -39,6 +39,26 @@ Ubiquitous (`The <system> shall …`), State-Driven (`While …`), Event-Driven
   plugin turned on in claude.ai and governed there, which nothing local
   installed and no local marketplace serves. Both sets are diffed over managed
   keys only.
+- **Managed redirect** — a `pluginRedirects` entry in managed settings (Claude
+  Code 2.1.352 and later) moving users from `<plugin>@<old>` to
+  `<plugin>@<new>`. Claude Code reads it only from managed sources
+  (server-managed, a configuration profile, `managed-settings.json` and its
+  `managed-settings.d/` drop-ins) and makes the move itself. Probed on 2.1.352
+  with the redirect in `/etc/claude-code/managed-settings.json`:
+  - Before any session starts, `enabledPlugins` and the install manifest still
+    hold the old id, and `claude plugin list --json` shows it with
+    `"enabled": false`.
+  - The first session start fetches the new copy and rewrites both the user's
+    `enabledPlugins` key and the manifest to the new id; the list then shows
+    only the new id. The old version cache and the data dir stay under the old
+    id, with no manifest row.
+  - A key put back to the old id afterwards (a dotfile restore) is rewritten to
+    the new id again by `claude plugin list` and by `claude plugin update` of
+    the new id, but not by `claude plugin marketplace update`. Until then the
+    settings name the old id while the list and the manifest name the new one.
+  - `claude plugin install <old>` writes the new key and reports success under
+    the old name, even when it installs nothing. `claude plugin uninstall <new>`
+    removes the moved copy and its enable for good.
 - **Install manifest** — `~/.claude/plugins/installed_plugins.json`; records
   each on-disk install once, keyed by `<plugin>@<marketplace>`.
 - **Scope** — a plugin's origin: **user** (personal, safe to reconcile),
@@ -193,6 +213,18 @@ Ubiquitous (`The <system> shall …`), State-Driven (`While …`), Event-Driven
   plugin list, or the settings file cannot be read, then shipshape shall stop
   the reconcile and report which, since an unreadable registry would mark every
   plugin unmanaged and an unreadable list or settings file would hide one.
+- [RECON-23] shipshape shall leave each installed or desired plugin that is
+  either end of a managed redirect out of the installs and uninstalls, shall
+  not update a redirect's source, and shall report each one as moved by the
+  organization, naming the other end. Diffed by exact key, the moment the
+  settings name the old id while the list names the new one reads the vetted
+  copy as an extra and the old id as missing, and the uninstall removes the
+  copy the organization chose for good. shipshape shall read the redirects from
+  every managed source it can (server-managed, the OS file tier, and on macOS a
+  configuration profile), and if one that is present cannot be read, then it
+  shall stop the reconcile and report which. When the prune step asks about a
+  data dir named for a redirect's source, it shall say the plugin moved and
+  left that data under its old id.
 - [RECON-18] When the install manifest marks a plugin `"auto": true` and
   `claude plugin prune --dry-run` reports that no installed plugin still needs
   it, shipshape shall uninstall it with `--keep-data` and verify against the
