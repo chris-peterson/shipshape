@@ -44,6 +44,7 @@ means an edit can't leave the two disagreeing.
 | RECON-11a  | Covered | skills/maintain-harness/references/plugins.md |
 | RECON-12   | Covered | skills/maintain-harness/references/plugins.md |
 | RECON-13   | Covered | skills/maintain-harness/references/plugins.md |
+| RECON-13a  | Covered | skills/maintain-harness/references/plugins.md; skills/maintain-harness/references/output-format.md |
 | RECON-14   | Covered | skills/maintain-harness/references/plugins.md |
 | RECON-15   | Covered | scripts/maintenance-lock.sh |
 | RECON-16   | Covered | skills/maintain-harness/references/plugins.md; skills/maintain-harness/references/output-format.md; scripts/plugin-unmanaged.sh |

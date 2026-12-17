@@ -127,9 +127,11 @@ in `~/.claude/settings.json` (`enabledPlugins`), then:
 5. **Scan & prune**: find orphan and stale-version caches and orphan data
    dirs, auto-delete the safe ones, and ask before removing anything that may
    hold user state.
-6. **Reload**: plugins on disk aren't the plugins your session is running, so
-   it hands you `/reload-plugins` to apply them. Only you can type it, and it
-   reaches only the session you type it in.
+6. **Reload**: an updated or uninstalled plugin doesn't change the session
+   you're running until it reloads, so the run hands you `/reload-plugins` to
+   apply it. Only you can type it, and it reaches only the session you type it
+   in. A run that only installed plugins asks for no reload on Claude Code
+   2.1.339 or later, since every open session loads a new install on its own.
 7. **Your guide**: when the run updated, installed, or uninstalled a plugin,
    it carries out the plugins section of
    [your guide](/?id=your-harness-maintenance-guide).
