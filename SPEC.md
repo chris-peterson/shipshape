@@ -143,8 +143,13 @@ Ubiquitous (`The <system> shall …`), State-Driven (`While …`), Event-Driven
   parallel batch.
 - [RECON-09] If a plugin update fails with a transient error, then shipshape
   shall retry it once serially and report the real outcome.
-- [RECON-10] Where a desired plugin is not installed, shipshape shall offer to
-  install it and ask before installing.
+- [RECON-10] Where a desired plugin is not installed, on Claude Code 2.1.347 or
+  later, shipshape shall install it without asking and report the outcome,
+  since Claude Code installs an enabled plugin at the next session start
+  anyway, and where it skips that install (2.1.349 and later, when only a
+  project declares the marketplace or the project sets custom environment
+  variables) it names `claude plugin install` as the fix; on an earlier version, it shall offer to install it and ask before
+  installing.
 - [RECON-17] If an install succeeds but its output names a settings file that
   does not load, then shipshape shall report the plugin as not enabled rather
   than installed, naming that file and the reason Claude Code gave, and shall
@@ -160,6 +165,9 @@ Ubiquitous (`The <system> shall …`), State-Driven (`While …`), Event-Driven
   uninstall from a plugin's last remaining scope deletes
   `${CLAUDE_PLUGIN_DATA}` by default, so the data dir reaches the prune step
   and its confirmation (PRUNE-10) rather than being removed unasked.
+- [RECON-11b] Where an uninstall warns that the plugin's saved options or
+  secrets may not have been deleted, shipshape shall report the plugin as
+  uninstalled and carry the warning's next step into its row.
 - [RECON-12] When reconciliation updates or uninstalls a plugin, or pruning
   removes an entry, shipshape shall ask the user to run `/reload-plugins` in
   this and any other active session.

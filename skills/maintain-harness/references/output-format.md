@@ -59,7 +59,7 @@ Both branches build the same items from the *actual* work the Step-1 diff and St
 
 - `Update plugins` — whenever any plugin stays installed. This is the one task with **no count** in its label: `claude plugin update` has no dry-run, so you can't know which plugins actually have an update until you run the pass. Don't guess a number that overstates the work (`Update plugins (29)` when 27 are no-ops) — the real tally of updated-vs-current lands in the final report afterward. It's a single task, not one per plugin.
 - `Uninstall N extras` — only if there are extras or unused dependencies to remove.
-- `Install N missing` — only if the user confirmed missing installs.
+- `Install N missing` — only if there are missing installs to run (on Claude Code before 2.1.347, only the ones the user confirmed).
 - `Prune N stale/orphan caches` — only once the scan finds delete-eligible dirs (no live lease).
 
 Don't create an item for an empty group — an instantly-completed `Reconcile: nothing to do` item is exactly the wall-of-no-ops this redesign removes. If that leaves **≤1 action group** — the common all-current run — skip the progress surface entirely; the composition line and final report already carry it (the task tool's own guidance is to skip it for trivial single-step work). On the task list, mark each task `in_progress` when its group starts and `completed` when it finishes; on a checklist, post it once before the first group and again as each group finishes. Step 2's updates run serialized (see Step 2), so the `Update plugins` item stays open across the whole pass and closes once at the end — progress is a status surface, not a per-plugin animation.
