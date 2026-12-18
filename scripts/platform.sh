@@ -28,6 +28,20 @@ ensure_jq() {
   . "${BASH_SOURCE[0]}"
 }
 
+# The OS managed-settings directory (https://code.claude.com/docs/en/managed-settings),
+# where managed-settings.json and managed-settings.d/ live.
+# SHIPSHAPE_MANAGED_SETTINGS_DIR stands in for it in tests.
+managed_settings_dir() {
+  if [ -n "${SHIPSHAPE_MANAGED_SETTINGS_DIR:-}" ]; then
+    printf '%s\n' "$SHIPSHAPE_MANAGED_SETTINGS_DIR"; return
+  fi
+  case "${OSTYPE:-}" in
+    darwin*)       printf '%s\n' "/Library/Application Support/ClaudeCode" ;;
+    msys*|cygwin*) cygpath -u 'C:\Program Files\ClaudeCode' 2>/dev/null || printf '%s\n' '/c/Program Files/ClaudeCode' ;;
+    *)             printf '%s\n' "/etc/claude-code" ;;
+  esac
+}
+
 case "${OSTYPE:-}" in
   msys*|cygwin*)
     # A native jq.exe ends lines with CRLF, and $(...) keeps every \r but the

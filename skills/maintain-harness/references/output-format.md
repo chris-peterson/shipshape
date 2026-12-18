@@ -17,6 +17,7 @@ A shared emoji vocabulary ties the surfaces together — the same marker means t
 | ➕ | installed · 🗑️ uninstalled · ➖ removed by an update |
 | ⏭️ | skipped (team-shared, shared on-disk install, or an origin that isn't a registered marketplace) |
 | ☁️ | managed in claude.ai (a `<name>@synced` plugin, left to its account) |
+| 🔀 | moved by your organization (either end of a managed `pluginRedirects` entry) |
 | 🔒 | stale cache pinned by a live session (not pruned) · 🧹 pruned |
 | ⚠️ | needs your judgment (orphan data dir, shared-install anomaly) |
 | ⌨️ | needs your terminal (a marketplace-declared command only you can accept) |
@@ -33,7 +34,10 @@ Lead with a one-line **composition**: how many plugins are installed and how man
 ```text
 📦 30 installed · updating all 30
 📦 31 installed · updating 30 · ☁️ 1 managed in claude.ai
+📦 12 installed · updating 11 · 🔀 1 moving to its new marketplace
 ```
+
+An installed redirect target is updated like any other plugin, so only an installed `<from>` key, which waits for Claude Code to move it, is left out of the count.
 
 Then a **plan table** — but only when there's a mix of actions worth previewing (installs, uninstalls, skips). When the only planned action is "update every plugin" (the common case), the composition line already says so — don't follow it with 30 identical `queued: update` rows. One row per plugin you'll act on, ordered by marketplace then plugin; the Status column carries the *planned* action:
 
@@ -78,6 +82,15 @@ A plugin `plugin-unmanaged.sh` lists (Step 1) gets its row too, with its origin 
 
 ```text
 | synced       | helper     | 2.0.0   | -            | ☁️ managed in claude.ai |
+```
+
+<!-- covers: RECON-23 -->
+A plugin `plugin-redirected.sh` lists (Step 1) says the organization moved it, naming the other end. An installed `<to>` key carries its update result and the move; an installed `<from>` key, not yet moved, isn't updated; a desired `<from>` key with neither end installed gets a row with version `-`, since Claude Code fetches the new copy at the next session start:
+
+```text
+| acme-tools   | tidydiff   | 1.1.0   | 2d ago       | ✅ current · 🔀 moved here from tidydiff@public-tools by your organization |
+| public-tools | gadget     | 1.0.0   | 3w ago       | 🔀 moving to gadget@acme-tools at the next session start (your organization's redirect) |
+| public-tools | notekeep   | -       | -            | 🔀 moved to notekeep@acme-tools by your organization; Claude Code installs it at the next session start |
 ```
 
 <!-- covers: RECON-18 -->

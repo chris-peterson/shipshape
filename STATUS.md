@@ -4,7 +4,7 @@ Tracks coverage of the requirements in [SPEC.md](./SPEC.md) against the single
 in-repo implementation. Status vocabulary: **Covered** · **Partial** ·
 **Missing** · **Contradicts**.
 
-**Coverage: 136/136 requirements Covered (100%)**
+**Coverage: 137/137 requirements Covered (100%)**
 **Evidence pointers:** file
 
 Location holds the file. To find the spot inside it, grep for the requirement
@@ -55,6 +55,7 @@ means an edit can't leave the two disagreeing.
 | RECON-20   | Covered | skills/maintain-harness/references/plugins.md; skills/maintain-harness/references/output-format.md |
 | RECON-21   | Covered | skills/maintain-harness/references/plugins.md; skills/maintain-harness/references/output-format.md |
 | RECON-22   | Covered | skills/maintain-harness/references/plugins.md; skills/maintain-harness/references/output-format.md |
+| RECON-23   | Covered | skills/maintain-harness/references/plugins.md; skills/maintain-harness/references/output-format.md; scripts/plugin-redirected.sh |
 
 ## GUARD — Guardrails
 

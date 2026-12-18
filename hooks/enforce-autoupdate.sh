@@ -29,13 +29,7 @@ CONFIG="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 KNOWN="$CONFIG/plugins/known_marketplaces.json"
 SETTINGS="$CONFIG/settings.json"
 REMOTE="$CONFIG/remote-settings.json"  # the server-managed settings cache
-# The OS managed-settings directory (https://code.claude.com/docs/en/managed-settings).
-case "${OSTYPE:-}" in
-  darwin*)       MANAGED_DIR="/Library/Application Support/ClaudeCode" ;;
-  msys*|cygwin*) MANAGED_DIR="$(cygpath -u 'C:\Program Files\ClaudeCode' 2>/dev/null || echo '/c/Program Files/ClaudeCode')" ;;
-  *)             MANAGED_DIR="/etc/claude-code" ;;
-esac
-MANAGED_DIR="${SHIPSHAPE_MANAGED_SETTINGS_DIR:-$MANAGED_DIR}"
+MANAGED_DIR="$(managed_settings_dir)"
 
 # No marketplaces registered yet → nothing to enforce.
 [ -s "$KNOWN" ] || exit 0
