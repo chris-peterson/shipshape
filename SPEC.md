@@ -547,7 +547,9 @@ Ubiquitous (`The <system> shall …`), State-Driven (`While …`), Event-Driven
   the account nor a source tree and is reported as a fix that held.
 - [VERSION-34] Each declared target shall carry the user's recorded action
   for a finding in it — fixed in the source, drafted for filing, summarized, or
-  ignored — and shipshape shall act on that rather than deciding per run.
+  ignored — and shipshape shall act on that rather than deciding per run. A fix
+  in the source lands on a branch of its own as a draft change request
+  (VERSION-45).
   shipshape shall ask it as two questions: whether the user maintains the
   plugin, recording `ignore` for a no, and for a yes whether to fix a finding in
   the source or file an issue. A single menu of actions next to a plugin's name
@@ -636,6 +638,34 @@ Ubiquitous (`The <system> shall …`), State-Driven (`While …`), Event-Driven
   anchor is optional and a forge CLI would be a second dependency next to `jq`,
   so the forge's own form keeps the handoff dependency-free while leaving the
   write, and the user's account, with the user.
+- [VERSION-45] When an upgrade's fix lands in a declared repo, shipshape shall
+  write it on a `shipshape/cc-<version>` branch in a worktree of that repo, cut
+  from origin's default branch, rather than in the repo's checkout. All of one
+  run's fixes in a repo shall share that branch. Where `/anchor:commit` is among
+  the session's skills, shipshape shall commit through it and open the branch
+  as a draft change request through `/anchor:prepare-review`, then remove the
+  worktree once the branch is pushed, and the closing shall list the repo once,
+  with the change request's link. The checkout is shared with the user's other
+  sessions, so a fix written there mixes with their uncommitted diff, a commit
+  of theirs reads as the run's, and their next commit can carry the fix away
+  under its own message. The repair of shipshape in its own checkout
+  (VERSION-41) is exempt, since `--plugin-dir` loads the repair from there.
+- [VERSION-46] shipshape shall create that worktree under
+  `<repo>/.claude/worktrees/` and keep it out of the checkout's `git status`.
+  The session scratchpad can be cleared with an unpushed fix in it, and the
+  plugin data dir is not a trusted folder, so every git read there asks for
+  permission; under the repo the worktree inherits the repo's trust. shipshape
+  shall refuse to open it where the repo has no `origin` or the branch already
+  exists, and shall refuse to remove it while it holds uncommitted changes or
+  commits origin lacks.
+- [VERSION-47] Where the worktree cannot be created, as when the Bash sandbox
+  refuses a write to the repo's `.git/`, shipshape shall land the fix in the
+  checkout as before and carry the reason on that repo's rows in the closing.
+  Where `/anchor:commit` is not among the session's skills, shipshape shall
+  commit the fix on its branch, push nothing, keep the worktree, and name the
+  command that pushes it among the closing steps. shipshape depends only on
+  bash and `jq`, so without anchor it can't open a change request, and a fix
+  that fails to land helps no one.
 
 ### GUIDE — The harness maintenance guide
 
