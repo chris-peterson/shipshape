@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="shipshape">
   <rect width="64" height="64" rx="14" fill="#282a36"/>
-  <!-- Ship's wheel in the safety group's red, the colour ClaudeWatch shares. -->
+  <!-- Ship's wheel in the safety group's red, the colour lookout shares. -->
   <g transform="translate(32,32)">
     <circle r="15" fill="none" stroke="#ff5555" stroke-width="3"/>
     <g fill="#ff5555">
