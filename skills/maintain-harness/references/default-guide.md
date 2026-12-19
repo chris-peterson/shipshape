@@ -1,6 +1,6 @@
 # The built-in guide: the errand every upgrade earns
 
-<!-- covers: VERSION-25, VERSION-29, VERSION-32, VERSION-33, VERSION-34, VERSION-35, VERSION-41 -->
+<!-- covers: VERSION-25, VERSION-29, VERSION-32, VERSION-33, VERSION-34, VERSION-35, VERSION-41, VERSION-45, VERSION-46, VERSION-47 -->
 
 An upgrade invalidates artifacts whether or not the user has written a guide.
 Their rules were written against a system prompt that has moved, their hooks
@@ -122,11 +122,60 @@ rather than a judgment to make per run:
 |---|---|
 | `summarize` | one line in the report: the file, the line, and what a fix would cost. Nothing is written. Set only when the user asks to hear about findings without acting on them. |
 | `issue` | draft it for filing — title, a why-first body written for someone who has never seen that part of the repo, the exact files and lines, a size estimate — then hand the whole set off together, to `/anchor:issue` where the session has it and as prefilled links where it doesn't ([Acknowledge](claude-code.md#acknowledge)). |
-| `edit` | land the fix as a direct edit in that repo for the user to review. No branch, no commit — leaving it in the working tree is what lets them read it before it goes anywhere. |
+| `edit` | land the fix on its own branch in a worktree of that repo, commit it, and open it as a draft change request, per [Where an `edit` fix lands](#where-an-edit-fix-lands). The commit's diff review is where the user reads it. |
 | `ignore` | not examined at all, and not mentioned. |
 
 An `edit` target still reports what was changed. A fix nobody was told about is
 indistinguishable from a fix that never happened.
+
+### Where an `edit` fix lands
+
+Not in the repo's checkout. The user's other sessions work in the same one, so
+a fix written there mixes with their uncommitted diff, `run-changes.sh` credits
+the run with their commits, and the next `/anchor:commit` in any of them can
+sweep the fix into a commit under that session's message. So each repo with a
+fix to land gets one worktree for the upgrade, on its own branch off origin's
+default branch, and every fix the run lands in that repo goes there:
+
+```bash
+bash ${CLAUDE_PLUGIN_ROOT}/scripts/fix-worktree.sh open <repo> <version>
+```
+
+`<version>` is the one being acknowledged. A second `open` for the same repo
+answers `STATE=reused` with the same `WORKTREE`, so a repo with three findings
+yields one branch and one change request. Write the fixes under `WORKTREE`, run
+that repo's tests there, and then, once the repo's findings are all in:
+
+1. **Commit with `/anchor:commit --repo <WORKTREE>`.** Its diff review is where
+   the user reads the fix, which is what leaving it in the working tree used to
+   be for, and it pushes the branch.
+2. **Open it with `/anchor:prepare-review --repo <WORKTREE>`**, as a draft.
+3. **Remove the worktree** once the branch is pushed. The branch stays, since
+   the change request is built on it:
+
+   ```bash
+   bash ${CLAUDE_PLUGIN_ROOT}/scripts/fix-worktree.sh close <WORKTREE>
+   ```
+
+   Exit 3 means it still holds something origin doesn't: say what its stderr
+   names and leave the worktree for the user.
+
+Where `/anchor:commit` isn't among the session's skills, commit the fix on its
+branch inside the worktree with plain git, push nothing, and keep the worktree.
+shipshape needs nothing beyond `jq`, so it opens no change request itself. The
+closing steps name the worktree and its branch as work that isn't done.
+
+Where `open` exits non-zero, the fix lands in the checkout as it always did:
+directly, with no branch and no commit. Exit 4 is a worktree that couldn't be
+made, which in a session with the Bash sandbox on is the sandbox refusing a
+write to the repo's `.git/`; exit 3 is a refusal, such as a repo with no
+`origin` or a branch this upgrade already pushed. Either way, the repo's rows in
+the closing table carry the reason from stderr, so the user knows this fix
+shares the checkout with whatever else is in it.
+
+Step 2's repair of shipshape itself is the exception: it lands in the checkout
+open in front of the user, because `claude --plugin-dir .` loads the repaired
+version from there.
 
 A target's recorded action is its default, not a verdict on the run. Where
 a finding lands somewhere other than where its action points — a

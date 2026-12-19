@@ -280,12 +280,19 @@ finds your checkout and asks what to do with a finding:
 
 | Your answer | What a finding in that repo becomes |
 |---|---|
-| fix it in the source | an edit in that repo's working tree, for you to review |
+| fix it in the source | a commit on its own branch, opened as a draft change request |
 | file an issue | a drafted issue, reviewed with the rest in one place |
 
-The run asks nothing per finding. Fixes land in your working tree for you to
-read, and every drafted issue opens for review together, where you keep, edit,
-or drop each one. With [anchor](https://github.com/chris-peterson/anchor)
+The run asks nothing per finding. Fixes to a repo land together on a
+`shipshape/cc-<version>` branch, in a worktree under that repo's
+`.claude/worktrees/`, so they never mix with what your other sessions have
+uncommitted in the same checkout. With anchor installed, `/anchor:commit` shows
+you the diff before committing and pushing it, `/anchor:prepare-review` opens it
+as a draft, and the worktree is removed. Without anchor, the fix is committed on
+the branch and the worktree is kept, and the run ends with the command that
+pushes it. Where a worktree can't be made, as with the Bash sandbox on, the fix
+lands in your checkout as before and the report says why. Every drafted issue
+opens for review together, where you keep, edit, or drop each one. With [anchor](https://github.com/chris-peterson/anchor)
 installed, that review is `/anchor:issue`'s batch, which files the ones you
 keep. Without it, the drafts are markdown files in a folder shipshape opens for
 you: edit or delete them, and it hands back one link per remaining draft that

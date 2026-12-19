@@ -4,7 +4,7 @@ Tracks coverage of the requirements in [SPEC.md](./SPEC.md) against the single
 in-repo implementation. Status vocabulary: **Covered** · **Partial** ·
 **Missing** · **Contradicts**.
 
-**Coverage: 137/137 requirements Covered (100%)**
+**Coverage: 142/142 requirements Covered (100%)**
 **Evidence pointers:** file
 
 Location holds the file. To find the spot inside it, grep for the requirement
@@ -161,6 +161,9 @@ means an edit can't leave the two disagreeing.
 | VERSION-42 | Covered | scripts/plugin-data-dir.sh; hooks/check-claude-code-version.sh; scripts/version-scan-targets.sh |
 | VERSION-43 | Covered | scripts/version-scan-targets.sh |
 | VERSION-44 | Covered | scripts/issue-draft-link.sh; skills/maintain-harness/references/claude-code.md |
+| VERSION-45 | Covered | skills/maintain-harness/references/default-guide.md; skills/maintain-harness/SKILL.md; scripts/fix-worktree.sh |
+| VERSION-46 | Covered | scripts/fix-worktree.sh; skills/maintain-harness/references/default-guide.md |
+| VERSION-47 | Covered | skills/maintain-harness/references/default-guide.md; skills/maintain-harness/SKILL.md; scripts/fix-worktree.sh |
 
 ## GUIDE — The harness maintenance guide
 

@@ -76,7 +76,7 @@ which repos are already in. A dir that isn't a git work tree gets a row saying
 its changes weren't tracked.
 
 ## Close the run
-<!-- covers: REPORT-10, REPORT-12 -->
+<!-- covers: REPORT-10, REPORT-12, VERSION-45, VERSION-47 -->
 
 A run closes once, after its last half: under `all`, after the plugins half's
 report. Close with the changes, then the steps the user takes, and nothing after
@@ -99,6 +99,7 @@ its row in the Updates table, so here it gets one count row.
 | ~/src/acme-widgets | `src/foo.md` | uncommitted (modified) |
 | ~/src/acme-widgets | `src/bar.md` | uncommitted (modified), already had other changes |
 | ~/src/acme-tools | `hooks/x.sh` | committed abc1234 |
+| ~/src/acme-gadgets | `shipshape/cc-1.2.3` | [draft acme/gadgets#7](<cr-url>) |
 | [acme/widgets#12](<issue-url>) | <issue title> | filed |
 | shipshape | `<CLAUDE_PLUGIN_DATA>/acknowledged-version` | recorded 1.2.3 |
 | plugin cache | 15 stale version dirs | pruned (59M) |
@@ -113,13 +114,24 @@ its row in the Updates table, so here it gets one count row.
 | `not-a-repo` | `not tracked: not a git work tree` |
 
 `before` of `dirty` appends "already had other changes": the user reviews that
-file knowing part of its diff is someone else's. Where `report` exits 1, say the
+file knowing part of its diff is someone else's.
+
+An upgrade's fixes to a declared repo land on a branch in a worktree
+(default-guide.md's **Where an `edit` fix lands**), which `report` doesn't see.
+Each such repo gets one row: the branch as its path, and the draft change
+request as a link for its state. Where the fixes were committed but the worktree
+was kept, because anchor isn't in the session or `close` refused, the state is
+`committed <sha>, not pushed` and the path is the worktree's. Where `open`
+failed and the fixes landed in the checkout, their rows come from `report` as
+usual, with `, not on a branch:` and the reason from `open`'s stderr appended. Where `report` exits 1, say the
 list couldn't be produced and quote its stderr line, rather than rebuilding it
 from memory. When nothing changed anywhere, the section is one line:
 `Changed this run: nothing.`
 
 Then the steps, per the half that closed: output-format.md's closing for the
-plugins half, or `Nothing left to run.` when there are none.
+plugins half, or `Nothing left to run.` when there are none. A kept worktree is
+one of them, as the command that pushes its branch:
+`git -C <worktree> push -u origin <branch>`, with the path and branch filled in.
 
 ## Pick the half
 <!-- covers: HARNESS-01, HARNESS-02, HARNESS-03 -->

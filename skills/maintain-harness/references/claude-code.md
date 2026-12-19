@@ -198,7 +198,7 @@ repair shipshape itself where the session is in its checkout, check their own
 by that target's recorded action. The procedure is
 [default-guide.md](default-guide.md) — read it before
 starting, since the action decides whether a finding is summarized, drafted
-for filing, or fixed in place. Before its first write, pass every target's `src`
+for filing, or fixed on a branch. Before its first write, pass every target's `src`
 from its step 4 listing to `run-changes.sh start`, per SKILL.md's **Track what
 the run changes**.
 
@@ -256,10 +256,12 @@ candidates accounts for 84 verdicts, or says which it could not reach.
 touches the harness surfaces work in several repos at once, so deliver them
 together, each in the contract's shape. That's what puts the set in view. Then
 act on each finding by its target's recorded action, with no per-finding
-question: an `edit` target's fixes land in its working tree, and every `issue`
-target's drafts go out together, to one review where the user decides each draft
-on its own. A finding they'd rather fix now, they drop from that review and ask
-for.
+question: an `edit` target's fixes land on one branch per repo and open as a
+draft change request, per the built-in guide's
+[Where an `edit` fix lands](default-guide.md#where-an-edit-fix-lands), and every
+`issue` target's drafts go out together, to one review where the user decides
+each draft on its own. A finding they'd rather fix now, they drop from that
+review and ask for, and it lands the way an `edit` target's fix does.
 
 - **Where `anchor:issue` is among this session's skills**, hand every drafted
   issue to `/anchor:issue` in one call, as its "Several issues at once" batch,
@@ -305,7 +307,7 @@ pass it through:
 
 ```text
 Checked 37 entries: 3 touch your artifacts, 34 harness-internal.
-12 targets, 148 verdicts — 2 findings drafted for filing, 1 fixed in place.
+12 targets, 148 verdicts — 2 findings drafted for filing, 1 fixed in a draft change request.
 shipshape: acknowledged Claude Code 2.1.235.
 ```
 
