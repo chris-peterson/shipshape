@@ -110,6 +110,7 @@ scripts/plugin-cache-prune.sh       deletes the paths it is handed, and refuses 
 scripts/issue-draft-link.sh         turns a drafted issue into a prefilled new-issue link, for runs without /anchor:issue
 scripts/maintenance-lock.sh         the cooperative lock one /maintain-harness run holds across both halves
 scripts/run-changes.sh              snapshots the repos a run writes to, and reports the paths it changed
+scripts/fix-worktree.sh             opens and removes the worktree an upgrade's fixes to a declared repo land in
 scripts/plugin-data-dir.sh          resolves a --plugin-dir session back to the installed plugin's data dir
 scripts/platform.sh                 sourced by every script: a fetched jq on PATH, ensure_jq for hooks, jq -b and POSIX paths under git-bash
 scripts/fetch-jq.sh                 downloads a pinned, checksummed jq into the plugin data dir when the system has none
